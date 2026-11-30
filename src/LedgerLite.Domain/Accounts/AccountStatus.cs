@@ -1,0 +1,7 @@
+namespace LedgerLite.Domain.Accounts;
+
+public enum AccountStatus
+{
+    Active,
+    Closed
+}
