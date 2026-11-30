@@ -19,7 +19,7 @@ public class Account
     public decimal Balance { get; private set; }
     public decimal CreditLimit { get; private set; }
     public decimal OverdraftLimit { get; private set; }
-    public DateTime CreatedAtUtc { get; private set; }
+    public DateOnly OpenedDate { get; private set; }
 
     /// <summary>New ledger entries created in this unit of work (not the full history).</summary>
     public IReadOnlyCollection<Transaction> Transactions => _transactions;
@@ -51,8 +51,8 @@ public class Account
             Status = AccountStatus.Active,
             Balance = 0m,
             CreditLimit = creditLimit,
-            OverdraftLimit = 0m,            // MVP: no overdraft
-            CreatedAtUtc = DateTime.UtcNow
+            OverdraftLimit = 0m,                                  // MVP: no overdraft
+            OpenedDate = DateOnly.FromDateTime(DateTime.UtcNow)   // matches SQL 'date'
         };
     }
 
@@ -66,8 +66,8 @@ public class Account
 
     public void Deposit(decimal amount)
     {
-        EnsurePositive(amount);                                          // R1
-        EnsureActive();                                                  // R2
+        EnsurePositive(amount);                                            // R1
+        EnsureActive();                                                    // R2
 
         Balance += amount;
         _transactions.Add(Transaction.Credit(AccountId, amount, Balance)); // R6
@@ -75,10 +75,10 @@ public class Account
 
     public void Withdraw(decimal amount)
     {
-        EnsurePositive(amount);                                          // R1
-        EnsureActive();                                                  // R2
+        EnsurePositive(amount);                                            // R1
+        EnsureActive();                                                    // R2 (Frozen and Closed both blocked)
 
-        if (Balance - amount < -Limit)                                   // R3
+        if (Balance - amount < -Limit)                                     // R3
             throw new DomainException("Insufficient funds.");
 
         Balance -= amount;
