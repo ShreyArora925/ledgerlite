@@ -7,7 +7,7 @@ namespace LedgerLite.Infrastructure.Persistence.Repositories;
 internal sealed class EfAccountRepository(LedgerDbContext db) : IAccountRepository
 {
     public Task<Account?> GetByIdAsync(int accountId, CancellationToken ct) =>
-        db.Accounts.FirstvOrDefaultAsync(a => a.AccountId == accountId, ct);
+        db.Accounts.FirstOrDefaultAsync(a => a.AccountId == accountId, ct);
 
     public async Task<IReadOnlyList<Account>> ListAsync(int page, int pageSize, CancellationToken ct) =>
         await db.Accounts

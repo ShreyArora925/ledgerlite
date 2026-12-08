@@ -1,10 +1,15 @@
+using LedgerLite.Infrastructure;
+using LedgerLite.Application.Abstractions;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.AddInfrastructure(builder.Configuration);
+
 
 var app = builder.Build();
 
@@ -12,12 +17,29 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    // TEMPORARY (Step 4 check): proves DI + EF + mapping work end to end. Removed in Step 5.
+    app.MapGet("/dev/accounts/{id:int}", async (int id, IAccountRepository repo, CancellationToken ct) =>
+    {
+        var a = await repo.GetByIdAsync(id, ct);
+        return a is null
+            ? Results.NotFound()
+            : Results.Ok(new
+            {
+                a.AccountId,
+                a.AccountNumber,
+                AccountType = a.AccountType.ToString(),
+                Status = a.Status.ToString(),
+                a.Currency,
+                a.Balance,
+                a.CreditLimit,
+                a.OpenedDate
+            });
+    });
 }
 
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
-
 app.MapControllers();
 
 app.Run();
