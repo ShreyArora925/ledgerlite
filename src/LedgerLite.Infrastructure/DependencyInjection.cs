@@ -5,9 +5,6 @@ using LedgerLite.Application.Abstractions;
 using LedgerLite.Infrastructure.Persistence.Repositories;
 using LedgerLite.Infrastructure.Persistence;
 
-
-
-
 namespace LedgerLite.Infrastructure;
 
 public static class DependencyInjection 

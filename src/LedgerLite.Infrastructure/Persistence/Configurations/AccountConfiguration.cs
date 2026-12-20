@@ -4,38 +4,59 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace LedgerLite.Infrastructure.Persistence.Configurations;
 
-public class AccountConfiguration : IEntityTypeConfiguration<Account>
+internal sealed class AccountConfiguration : IEntityTypeConfiguration<Account>
 {
     public void Configure(EntityTypeBuilder<Account> builder)
     {
         builder.ToTable("Account", "dbo");
         builder.HasKey(a => a.AccountId);
 
-        builder.Property(a => a.AccountNumber).HasMaxLength(20).IsUnicode(false).IsRequired();
-        builder.HasIndex(a => a.AccountNumber).IsUnique();   // mirrors UQ_Account_AccountNumber
+        builder.Property(a => a.CustomerId)
+            .IsRequired();
 
-        // enum <-> UPPERCASE text ('CHEQUING', 'ACTIVE', ...)
+        builder.Property(a => a.AccountNumber)
+            .HasMaxLength(20)
+            .IsUnicode(false);
+        builder.HasIndex(a => a.AccountNumber).IsUnique();
+
         builder.Property(a => a.AccountType)
-            .HasConversion(v => v.ToString().ToUpperInvariant(),
-                           v => Enum.Parse<AccountType>(v, true))
-            .HasMaxLength(10).IsUnicode(false);
+            .IsRequired()
+            .HasMaxLength(10)
+            .IsUnicode(false)
+            .HasConversion(
+                v => v.ToString().ToUpperInvariant(),
+                v => Enum.Parse<AccountType>(v, true));
+
+        builder.Property(a => a.Currency)
+            .HasMaxLength(3)
+            .IsFixedLength()
+            .IsUnicode(false);
 
         builder.Property(a => a.Status)
-            .HasConversion(v => v.ToString().ToUpperInvariant(),
-                           v => Enum.Parse<AccountStatus>(v, true))
-            .HasMaxLength(10).IsUnicode(false);
+            .HasMaxLength(10)
+            .IsUnicode(false)
+            .HasConversion(
+                v => v.ToString().ToUpperInvariant(),
+                v => Enum.Parse<AccountStatus>(v, true));
 
-        builder.Property(a => a.Currency).HasMaxLength(3).IsFixedLength().IsUnicode(false);
+        builder.Property(a => a.Balance)
+            .HasPrecision(18, 2)
+            .IsRequired();
+        builder.Property(a => a.CreditLimit)
+            .HasPrecision(18, 2)
+            .IsRequired();
+        builder.Property(a => a.OverdraftLimit)
+            .HasPrecision(18, 2)
+            .IsRequired();
 
-        builder.Property(a => a.Balance).HasPrecision(18, 2);
-        builder.Property(a => a.CreditLimit).HasPrecision(18, 2);
-        builder.Property(a => a.OverdraftLimit).HasPrecision(18, 2);
-        builder.Property(a => a.OpenedDate).HasColumnType("date");
+        builder.Property(a => a.OpenedDate)
+            .HasColumnType("date")
+            .IsRequired();
 
-        // Concurrency token as a SHADOW property: EF knows it, the domain class doesn't
+        // 5. Shadow property: in SQL and in EF's model, NOT in Account.cs
         builder.Property<byte[]>("RowVersion").IsRowVersion();
 
-        // New ledger entries: EF reads/writes the private _transactions field
+        // 6. One Account → many Transactions, no navigation back; EF uses the _transactions field
         builder.HasMany(a => a.Transactions)
                .WithOne()
                .HasForeignKey(t => t.AccountId);
