@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/concepts/">
+    <Project Path="concepts/LedgerLite.Concepts/LedgerLite.Concepts.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/LedgerLite.Api/LedgerLite.Api.csproj" />
     <Project Path="src/LedgerLite.Application/LedgerLite.Application.csproj" />

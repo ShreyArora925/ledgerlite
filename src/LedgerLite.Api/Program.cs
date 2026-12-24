@@ -1,5 +1,7 @@
-using LedgerLite.Infrastructure;
 using LedgerLite.Application.Abstractions;
+using LedgerLite.Infrastructure;
+using LedgerLite.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,6 +39,23 @@ if (app.Environment.IsDevelopment())
             });
     });
 }
+
+app.MapGet("/dev/customers/{id:int}", async (int id, LedgerDbContext db, CancellationToken ct) =>
+{
+    var c = await db.Customers
+        .Include(x => x.Accounts)                       // load the related accounts too (Chapter 7)
+        .FirstOrDefaultAsync(x => x.CustomerId == id, ct);
+
+    return c is null
+        ? Results.NotFound()
+        : Results.Ok(new
+        {
+            c.CustomerId,
+            c.FirstName,
+            c.LastName,
+            Accounts = c.Accounts.Select(a => new { a.AccountId, a.AccountNumber, a.AccountType, a.Balance })
+        });
+});
 
 app.UseHttpsRedirection();
 app.UseAuthorization();
