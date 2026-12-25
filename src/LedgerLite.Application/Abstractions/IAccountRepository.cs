@@ -1,4 +1,5 @@
-﻿using LedgerLite.Domain.Accounts;
+﻿using LedgerLite.Application.Accounts;
+using LedgerLite.Domain.Accounts;
 
 namespace LedgerLite.Application.Abstractions
 {
@@ -8,6 +9,8 @@ namespace LedgerLite.Application.Abstractions
         Task<IReadOnlyList<Account>> ListAsync(int page, int pageSize, CancellationToken ct);
         Task<int> CountAsync(CancellationToken ct);
         void Add(Account account);
+        Task<AccountDetailsResponse?> GetDetailsAsync(int accountId, int recentCount, CancellationToken ct);
+        Task<PagedResponse<TransactionResponse>> GetTransactionsPageAsync(int accountId, int page, int pageSize, CancellationToken ct);
         Task SaveChangesAsync(CancellationToken ct);
 
     }

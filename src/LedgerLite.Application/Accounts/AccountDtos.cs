@@ -27,6 +27,20 @@ public sealed record AccountResponse(
     decimal CreditLimit,
     DateOnly OpenedDate);
 
+/// <summary>One ledger entry as the API shows it.</summary>
+public sealed record TransactionResponse(
+    long TransactionId,
+    string Type,               // "CREDIT" | "DEBIT"
+    decimal Amount,
+    decimal BalanceAfter,
+    DateTime CreatedAtUtc);
+
+/// <summary>GET /api/accounts/{id}: the account plus its most recent ledger entries.</summary>
+public sealed record AccountDetailsResponse(
+    AccountResponse Account,
+    IReadOnlyList<TransactionResponse> RecentTransactions);
+
+
 /// <summary>One page of results plus the numbers a UI needs for paging controls.</summary>
 public sealed record PagedResponse<T>(IReadOnlyList<T> Items, int Page, int PageSize, int TotalCount)
 {

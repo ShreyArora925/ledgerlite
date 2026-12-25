@@ -57,6 +57,12 @@ app.MapGet("/dev/customers/{id:int}", async (int id, LedgerDbContext db, Cancell
         });
 });
 
+app.MapGet("/dev/accounts/{id:int}/details", async (int id, IAccountRepository repo, CancellationToken ct) =>
+    await repo.GetDetailsAsync(id, 10, ct) is { } d ? Results.Ok(d) : Results.NotFound());
+
+app.MapGet("/dev/accounts/{id:int}/transactions", async (int id, int page, int pageSize, IAccountRepository repo, CancellationToken ct) =>
+    Results.Ok(await repo.GetTransactionsPageAsync(id, page, pageSize, ct)));
+
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
