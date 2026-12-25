@@ -1,4 +1,5 @@
 using LedgerLite.Application.Abstractions;
+using LedgerLite.Application.Accounts;
 using LedgerLite.Infrastructure;
 using LedgerLite.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +12,7 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 builder.Services.AddInfrastructure(builder.Configuration);
-
+builder.Services.AddScoped<TransferService>();   // temporary: moves into AddApplication() on Web API day
 
 var app = builder.Build();
 
@@ -39,6 +40,12 @@ if (app.Environment.IsDevelopment())
             });
     });
 }
+
+app.MapPost("/dev/transfer", async (int from, int to, decimal amount, TransferService svc, CancellationToken ct) =>
+{
+    await svc.TransferAsync(from, to, amount, ct);
+    return Results.Ok($"Transferred {amount} from {from} to {to}");
+});
 
 app.MapGet("/dev/customers/{id:int}", async (int id, LedgerDbContext db, CancellationToken ct) =>
 {
