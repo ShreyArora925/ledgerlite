@@ -13,6 +13,10 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<TransferService>();   // temporary: moves into AddApplication() on Web API day
+builder.Services.AddOptions<TransferSettings>()
+    .BindConfiguration(TransferSettings.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
 var app = builder.Build();
 
