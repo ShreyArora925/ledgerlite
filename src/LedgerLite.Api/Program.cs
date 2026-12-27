@@ -3,6 +3,7 @@ using LedgerLite.Application.Accounts;
 using LedgerLite.Infrastructure;
 using LedgerLite.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using LedgerLite.Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +13,7 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddApplication();   // temporary: moves into AddInfrastructure() on Web API day
 builder.Services.AddScoped<TransferService>();   // temporary: moves into AddApplication() on Web API day
 builder.Services.AddOptions<TransferSettings>()
     .BindConfiguration(TransferSettings.SectionName)

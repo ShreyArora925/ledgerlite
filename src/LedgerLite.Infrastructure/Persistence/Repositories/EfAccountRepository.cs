@@ -2,6 +2,7 @@
 using LedgerLite.Application.Accounts;
 using LedgerLite.Domain.Accounts;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 namespace LedgerLite.Infrastructure.Persistence.Repositories;
 
@@ -79,5 +80,17 @@ internal sealed class EfAccountRepository(LedgerDbContext db) : IAccountReposito
             .ToListAsync(ct);                                             // SQL 2: the page
 
         return new PagedResponse<TransactionResponse>(items, page, pageSize, total);
+    }
+
+    public Task<bool> CustomerExistsAsync(int customerId, CancellationToken ct)
+    => db.Customers.AnyAsync(c => c.CustomerId == customerId, ct);
+
+    public async Task<string> NextAccountNumberAsync(CancellationToken ct)
+    {
+        var rows = await db.Database
+            .SqlQuery<long>($"SELECT NEXT VALUE FOR dbo.AccountNumberSeq AS [Value]")
+            .ToListAsync(ct);
+
+        return $"ACC{rows[0]}";
     }
 }
