@@ -1,5 +1,6 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using FluentValidation;
 using LedgerLite.Application.Accounts;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -12,7 +13,7 @@ namespace LedgerLite.Application
         {
             services.AddScoped<AccountService>();
             services.AddScoped<TransferService>();
-
+            services.AddValidatorsFromAssemblyContaining<OpenAccountRequestValidator>();
             return services;
         } 
     }

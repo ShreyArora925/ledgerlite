@@ -1,16 +1,21 @@
+using LedgerLite.Api.ErrorHandling;
+using LedgerLite.Api.Filters;
+using LedgerLite.Application;
 using LedgerLite.Application.Abstractions;
 using LedgerLite.Application.Accounts;
 using LedgerLite.Infrastructure;
 using LedgerLite.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using LedgerLite.Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllers();
+builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>());
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();   // temporary: moves into AddInfrastructure() on Web API day
@@ -22,10 +27,12 @@ builder.Services.AddOptions<TransferSettings>()
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
 
     // TEMPORARY (Step 4 check): proves DI + EF + mapping work end to end. Removed in Step 5.
     app.MapGet("/dev/accounts/{id:int}", async (int id, IAccountRepository repo, CancellationToken ct) =>

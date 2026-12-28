@@ -1,12 +1,14 @@
 ﻿using LedgerLite.Application.Abstractions;
 using LedgerLite.Application.Common;
 using LedgerLite.Domain.Common;
+using Microsoft.Extensions.Options;
 
 namespace LedgerLite.Application.Accounts;
 
 /// <summary>Moves money between two accounts as one atomic unit of work.</summary>
-public sealed class TransferService(IAccountRepository accounts)
+public sealed class TransferService(IAccountRepository accounts , IOptionsSnapshot<TransferSettings> options )
 {
+    private readonly TransferSettings transferSettings = options.Value;
     public async Task TransferAsync(int fromAccountId, int toAccountId, decimal amount, CancellationToken ct)
     {
         if (fromAccountId == toAccountId)
