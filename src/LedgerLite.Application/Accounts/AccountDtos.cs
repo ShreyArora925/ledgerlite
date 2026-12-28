@@ -62,3 +62,5 @@ public static class AccountMappings
         a.CreditLimit,
         a.OpenedDate);
 }
+/// <summary>POST /api/transfers</summary>
+public sealed record TransferRequest(int FromAccountId, int ToAccountId, decimal Amount);
