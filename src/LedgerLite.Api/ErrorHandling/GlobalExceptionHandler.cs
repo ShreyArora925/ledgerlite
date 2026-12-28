@@ -14,6 +14,7 @@ namespace LedgerLite.Api.ErrorHandling
             {
                 NotFoundException => (StatusCodes.Status404NotFound, "Not Found"),
                 DomainException => (StatusCodes.Status400BadRequest, "Bad Request"),
+                ConcurrencyException => (StatusCodes.Status409Conflict, "Conflict"),
                 _ => (StatusCodes.Status500InternalServerError, "Internal Server Error")
             };
 
